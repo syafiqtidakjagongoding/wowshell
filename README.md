@@ -2,6 +2,9 @@
 
 WowShell is a simple Telegram bot that acts as a remote shell on your machine. It allows you to execute shell commands remotely via Telegram messages and receive the output directly in the chat. This tool is intended for personal use and educational purposes only. Use it responsibly and at your own risk. The author is not responsible for any misuse or damage caused by this software. I plan to add more features or other messaging app in the future, currently only Telegram is supported.
 
+# Demo
+<img src="botshell.png" alt="WowShell Demo telegram" />
+
 ## Features
 
 - **Remote Shell Execution**: Execute bash commands on the host machine from anywhere via Telegram.
@@ -63,7 +66,13 @@ WowShell is a simple Telegram bot that acts as a remote shell on your machine. I
     ```
     *(Note: The output binary names are intentionally obscure, e.g., `logs64.txt`, likely for stealth.)*
 
-2.  **Enter your Bot Token:**
+2.  **Enter your choices platform:**
+    Currently we still develop for telegram
+      ```text
+    Enter platform name: example [telegram, discord] default [telegram] : <YOUR_CHOICES>
+    ```
+
+3. **Enter your telegram bot:**
     When prompted, paste your Telegram Bot Token and press Enter.
     ```text
     Enter token: <YOUR_BOT_TOKEN>

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os/exec"
+	"strings"
 	"time"
 
 	tgbotapi "github.com/go-telegram-bot-api/telegram-bot-api/v5"
@@ -20,28 +21,52 @@ type MyMaster struct {
 	userId int64
 }
 
+type Platform struct {
+	name string
+}
+
 func main() {
-	var tokenString string
+	var platformName string
+	var platformNameArr []string
+	fmt.Print("Enter platform name: example [telegram, discord] default [telegram] : ")
+	fmt.Scanln(&platformName)
 
-	fmt.Print("Enter token: ")
-	fmt.Scanln(&tokenString)
-
-	if tokenString == "" {
-		fmt.Println("Token can't be empty")
-		return
+	if platformName == "" {
+		platformNameArr = append(platformNameArr, "telegram")
+	} else {
+		platformNameArr = strings.Split(platformName, ",")
 	}
 
-	bot, err := tgbotapi.NewBotAPI(tokenString)
-	if err != nil {
-		fmt.Println("Can't connect to telegram bot")
-		return
+	for _, v := range platformNameArr {
+		fmt.Println("Choices platform :", platformNameArr)
+		platform := strings.TrimSpace(v)
+		if platform == "telegram" {
+			var tokenString string
+			fmt.Print("Enter telegram bot token : ")
+			fmt.Scanln(&tokenString)
+
+			if tokenString == "" {
+				fmt.Println("Telegram token can't be empty")
+				return
+			}
+
+			bot, err := tgbotapi.NewBotAPI(tokenString)
+			if err != nil {
+				fmt.Println("Can't connect to telegram bot")
+				return
+			}
+
+			updateConfig := tgbotapi.NewUpdate(0)
+			updates := bot.GetUpdatesChan(updateConfig)
+
+			botStruct := newBot(bot, updates)
+			botStruct.handler()
+		} else if platform == "discord" {
+			fmt.Println("Discord bot is not supported yet")
+		} else {
+			fmt.Println("Invalid platform name")
+		}
 	}
-
-	updateConfig := tgbotapi.NewUpdate(0)
-	updates := bot.GetUpdatesChan(updateConfig)
-
-	botStruct := newBot(bot, updates)
-	botStruct.handler()
 }
 
 func newBot(bot *tgbotapi.BotAPI, update tgbotapi.UpdatesChannel) *Bot {
@@ -90,8 +115,11 @@ func (b *Bot) handler() {
 
 		if myMaster.userId == 0 {
 			myMaster.userId = update.Message.From.ID
-			msg := fmt.Sprintln("You are my master")
+			msg := fmt.Sprintln(
+				"You are my master, you can interact with me anytime, but i can't interact with others while you being my master",
+			)
 			b.send(msg)
+
 		}
 
 		if update.Message.Text == "" {
@@ -99,7 +127,7 @@ func (b *Bot) handler() {
 		}
 
 		if myMaster.userId != update.Message.From.ID {
-			msg := fmt.Sprintln("I already have my master")
+			msg := fmt.Sprintln("I already have my master, you can't interact with me")
 			b.send(msg)
 			continue
 		}
@@ -119,7 +147,7 @@ func (b *Bot) exec(args string) {
 	result := exec.CommandContext(ctx, "bash", "-c", args)
 
 	go func() {
-		b.send("Command terexecuted")
+		b.send("Command executed")
 	}()
 
 	res, err := result.Output()
